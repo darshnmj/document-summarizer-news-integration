@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block body %}
+<!-- Masthead-->
+<header class="masthead bg-primary text-white text-center">
+  <div class="container d-flex align-items-center flex-column">
+    <!-- Masthead Avatar Image-->
+    <img class="masthead-avatar mb-5" src="static/assets/img/portfolio/logo.png" alt="..." />
+    <!-- Masthead Heading-->
+    <h1 class="masthead-heading text-uppercase mb-0">Document Summarization</h1>
+    <!-- Icon Divider-->
+    <div class="divider-custom divider-light">
+      <div class="divider-custom-line"></div>
+      <div class="divider-custom-icon"><i class="fas fa-star"></i></div>
+      <div class="divider-custom-line"></div>
+    </div>
+  </div>
+</header>
+
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-6 hero-content">
+        <h1 class="hero-title">Simplify Your Documents with AI</h1>
+        <p class="hero-subtitle">Extract key information from lengthy documents in seconds with our advanced AI-powered summarization tool.</p>
+        {% if user.is_authenticated %}
+        <a href="#dashboard" class="btn btn-hero">Go to Dashboard</a>
+        {% else %}
+        <a href="register" class="btn btn-hero">Get Started Free</a>
+        {% endif %}
+      </div>
+      <div class="col-lg-6 text-center">
+        <img src="https://images.unsplash.com/photo-1586281380349-632531db7ed4?ixlib=rb-1.2.1&auto=format&fit=crop&w=700&q=80" alt="Document Summarization" class="img-fluid rounded shadow" style="max-height: 400px;">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+  <div class="container">
+    <div class="section-title">
+      <h2>Why Choose DocSum?</h2>
+    </div>
+    <div class="row">
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-bolt"></i>
+          </div>
+          <h4>Fast Processing</h4>
+          <p>Summarize lengthy documents in seconds with our optimized AI algorithms.</p>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-language"></i>
+          </div>
+          <h4>Multi-language</h4>
+          <p>Support for multiple Indian languages including Hindi, Marathi, Gujarati and more.</p>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-file-pdf"></i>
+          </div>
+          <h4>PDF Support</h4>
+          <p>Directly upload PDF files and extract text without any conversion needed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Ensure navbar has the correct gradient on index page */
+  #mainNav {
+    background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%) !important;
+    box-shadow: 0 4px 18px rgba(67, 97, 238, 0.15);
+  }
+  
+  /* Masthead styling to match the gradient */
+  .masthead {
+    background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%) !important;
+    padding: 8rem 0;
+  }
+</style>
+{% endblock body %}

@@ -1,0 +1,921 @@
+{% extends "base.html" %}
+
+{% block body %}
+
+<style>
+    body {
+        overflow-x: hidden;
+        background-color: #f8f9fa;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .sidebar {
+        margin-left: -15px;
+        background: linear-gradient(180deg, #2C3E50 0%, #1a2530 100%);
+        color: white;
+        box-shadow: 3px 0 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar-header {
+        padding: 20px 15px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 10px;
+    }
+
+    .sidebar-header h4 {
+        font-weight: 600;
+        margin: 0;
+        color: #ecf0f1;
+    }
+
+    .sidebar a {
+        color: #bdc3c7;
+        text-decoration: none;
+        display: block;
+        padding: 12px 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-radius: 5px;
+        margin: 5px 10px;
+        font-weight: 500;
+    }
+
+    .sidebar a:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        transform: translateX(5px);
+    }
+
+    .sidebar a i {
+        margin-right: 10px;
+        width: 20px;
+        text-align: center;
+    }
+
+    .content-section {
+        display: none;
+        animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .content-section.active {
+        display: block;
+    }
+
+    .main-content {
+        background-color: #f8f9fa;
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    .menu-toggle {
+        background: #2C3E50;
+        border: none;
+        border-radius: 5px;
+        padding: 8px 15px;
+        color: white;
+        margin: 15px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .hero-section {
+        margin-top: -90px;
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 60px 30px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+    }
+
+    .card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        margin-bottom: 20px;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+        background: white;
+        border-bottom: 1px solid #eee;
+        padding: 15px 20px;
+        border-radius: 10px 10px 0 0 !important;
+        font-weight: 600;
+    }
+
+    .upload-area {
+        border: 2px dashed #6c757d;
+        border-radius: 10px;
+        padding: 40px 20px;
+        text-align: center;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .upload-area:hover {
+        border-color: #2575fc;
+        background: #eef5ff;
+    }
+
+    .upload-icon {
+        font-size: 48px;
+        color: #6c757d;
+        margin-bottom: 15px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(to right, #2575fc, #6a11cb);
+        border: none;
+        border-radius: 5px;
+        padding: 10px 20px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(37, 117, 252, 0.4);
+    }
+
+    .btn-success {
+        background: linear-gradient(to right, #0ac282, #0df3a3);
+        border: none;
+        border-radius: 5px;
+        padding: 10px 20px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(10, 194, 130, 0.4);
+    }
+
+    .news-card img {
+        height: 200px;
+        object-fit: cover;
+        border-radius: 10px 10px 0 0;
+    }
+
+    .extracted-text {
+        max-height: 300px;
+        overflow-y: auto;
+        background: #f8f9fa;
+        border-radius: 5px;
+        padding: 15px;
+        font-family: 'Courier New', monospace;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .file-info {
+        background: #e9f7fe;
+        border-left: 4px solid #2575fc;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 15px;
+    }
+
+    .section-title {
+        position: relative;
+        padding-bottom: 10px;
+        margin-bottom: 25px;
+        font-weight: 600;
+    }
+
+    .section-title:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 50px;
+        height: 3px;
+        background: linear-gradient(to right, #2575fc, #6a11cb);
+        border-radius: 3px;
+    }
+
+    /* Chatbot Styles */
+    .chatbot-container {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1000;
+    }
+
+    .chatbot-toggle {
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .chatbot-toggle:hover {
+        transform: scale(1.1);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .chatbot-window {
+        position: absolute;
+        bottom: 70px;
+        right: 0;
+        width: 350px;
+        height: 500px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .chatbot-window.active {
+        display: flex;
+        animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .chatbot-header {
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .chatbot-header h5 {
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .close-chatbot {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .chatbot-messages {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background: #f8f9fa;
+    }
+
+    .message {
+        margin-bottom: 15px;
+        max-width: 80%;
+    }
+
+    .user-message {
+        margin-left: auto;
+        background: linear-gradient(135deg, #2575fc 0%, #6a11cb 100%);
+        color: white;
+        padding: 10px 15px;
+        border-radius: 15px 15px 0 15px;
+    }
+
+    .bot-message {
+        background: white;
+        color: #333;
+        padding: 10px 15px;
+        border-radius: 15px 15px 15px 0;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .chatbot-input {
+        padding: 15px;
+        background: white;
+        border-top: 1px solid #eee;
+        display: flex;
+        gap: 10px;
+    }
+
+    .chatbot-input input {
+        flex: 1;
+        padding: 10px 15px;
+        border: 1px solid #ddd;
+        border-radius: 25px;
+        outline: none;
+        transition: all 0.3s ease;
+    }
+
+    .chatbot-input input:focus {
+        border-color: #2575fc;
+        box-shadow: 0 0 0 2px rgba(37, 117, 252, 0.1);
+    }
+
+    .send-btn {
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .send-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .typing-indicator {
+        display: none;
+        padding: 10px 15px;
+        background: white;
+        border-radius: 15px 15px 15px 0;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        margin-bottom: 15px;
+        max-width: 80%;
+    }
+
+    .typing-dots {
+        display: inline-block;
+    }
+
+    .typing-dots span {
+        animation: typing 1.4s infinite;
+        display: inline-block;
+        height: 8px;
+        width: 8px;
+        border-radius: 50%;
+        background: #666;
+        margin: 0 1px;
+    }
+
+    .typing-dots span:nth-child(1) { animation-delay: 0s; }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing {
+        0%, 60%, 100% { transform: translateY(0); }
+        30% { transform: translateY(-5px); }
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse" id="sidebarMenu">
+            <div class="sidebar-header">
+                <h4><i class="fas fa-file-alt"></i> DocSum</h4>
+            </div>
+            <div class="pt-3">
+                <a onclick="showSection('dashboard')"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a onclick="showSection('profile')"><i class="fas fa-file-upload"></i> Upload File</a>
+                <a onclick="showSection('settings')"><i class="fas fa-newspaper"></i> News</a>
+                <a onclick="showSection('history')"><i class="fas fa-history"></i> History</a>
+            </div>
+        </nav>
+
+        <!-- Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-0 main-content">
+            <button class="btn menu-toggle d-md-none" type="button" data-bs-toggle="collapse"
+                data-bs-target="#sidebarMenu">
+                <i class="fas fa-bars"></i> Menu
+            </button>
+
+            <!-- Content Sections -->
+            <div id="dashboard" class="content-section {% if active_section == 'dashboard' %}active{% endif %}">
+                <div class="hero-section">
+                    <h1 class="display-4 fw-bold">Document Summarization</h1>
+                    <p class="lead mt-3">Transform lengthy documents into concise summaries with AI-powered technology</p>
+                    <button class="btn btn-light mt-4 px-4 py-2" onclick="showSection('profile')">
+                        <i class="fas fa-rocket me-2"></i>Get Started
+                    </button>
+                </div>
+
+                <div class="row mt-5">
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body p-4">
+                                <div class="text-primary mb-3">
+                                    <i class="fas fa-file-pdf fa-3x"></i>
+                                </div>
+                                <h5>PDF Support</h5>
+                                <p class="text-muted">Upload and extract text from PDF documents with ease.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body p-4">
+                                <div class="text-success mb-3">
+                                    <i class="fas fa-language fa-3x"></i>
+                                </div>
+                                <h5>Multi-language</h5>
+                                <p class="text-muted">Support for multiple languages including Hindi and Marathi.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center">
+                            <div class="card-body p-4">
+                                <div class="text-warning mb-3">
+                                    <i class="fas fa-bolt fa-3x"></i>
+                                </div>
+                                <h5>Fast Processing</h5>
+                                <p class="text-muted">Quick text extraction and summarization with advanced algorithms.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="profile" class="content-section {% if active_section == 'profile' %}active{% endif %}">
+                <div class="row">
+                    <div class="col-12">
+                        <h2 class="section-title">Upload Files</h2>
+                    </div>
+                </div>
+
+                <!-- Upload Box -->
+                <div class="row justify-content-center">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header text-center">
+                                <i class="fas fa-cloud-upload-alt me-2"></i>Upload PDF Document
+                            </div>
+                            <div class="card-body p-4">
+                                <form method="POST" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                    <div class="upload-area" onclick="document.getElementById('pdf_file').click()">
+                                        <div class="upload-icon">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </div>
+                                        <h5>Drag & Drop or Click to Upload</h5>
+                                        <p class="text-muted">Supported format: PDF (Max 10MB)</p>
+                                    </div>
+                                    <input class="d-none" name="pdf_file" id="pdf_file" type="file" accept="application/pdf" required 
+                                           onchange="document.getElementById('file-name').textContent = this.files[0].name" />
+                                    <div class="mt-3 text-center">
+                                        <small id="file-name" class="text-muted">No file selected</small>
+                                    </div>
+                                    <button class="btn btn-primary w-100 mt-4 py-2" type="submit">
+                                        <i class="fas fa-upload me-2"></i>Upload File
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two Column Layout -->
+                <div class="row mt-4">
+                    <!-- LEFT: PDF file name + Get Text button -->
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-file me-2"></i>Uploaded File
+                            </div>
+                            <div class="card-body">
+                                {% if uploaded_file_name %}
+                                <div class="file-info">
+                                    <p class="mb-1"><i class="fas fa-file-pdf me-2"></i><b>File:</b> {{ uploaded_file_name }}</p>
+                                    <small class="text-muted">Ready for text extraction</small>
+                                </div>
+                                <form method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="extract" value="1">
+                                    <button class="btn btn-success w-100 py-2">
+                                        <i class="fas fa-text-width me-2"></i>Extract Text
+                                    </button>
+                                </form>
+                                {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-file-import fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted">No file uploaded yet.</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Extracted Text -->
+                    <!-- RIGHT COLUMN -->
+<div class="col-md-6">
+    <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-align-left me-2"></i>Extracted & Translated Text</span>
+            
+            <form method="POST" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="extract" value="1">
+                
+                {% if uploaded_file_name %}
+                <select name="target_language" class="form-select form-select-sm d-inline w-auto" 
+                        onchange="this.form.submit()">
+                    <option value="en" {% if selected_lang == 'en' %}selected{% endif %}>English</option>
+                    <option value="mr" {% if selected_lang == 'mr' %}selected{% endif %}>Marathi (मराठी)</option>
+                    <option value="hi" {% if selected_lang == 'hi' %}selected{% endif %}>Hindi (हिंदी)</option>
+                </select>
+                {% endif %}
+            </form>
+        </div>
+        
+        <div class="card-body">
+            {% if translated_text %}
+                <div class="extracted-text">
+                    <pre style="white-space: pre-wrap;">{{ translated_text }}</pre>
+                </div>
+                <small class="text-muted d-block mt-2">
+                    Translated to: 
+                    {% if selected_lang == 'en' %}English
+                    {% elif selected_lang == 'mr' %}Marathi
+                    {% elif selected_lang == 'hi' %}Hindi
+                    {% endif %}
+                </small>
+            {% elif extracted_text %}
+                <div class="extracted-text">
+                    <pre style="white-space: pre-wrap;">{{ extracted_text }}</pre>
+                </div>
+                <small class="text-muted">Original text (language select kara)</small>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-paragraph fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Extract karlyavar text yeth disel.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+                </div>
+            </div>
+
+            <div id="settings" class="content-section {% if active_section == 'settings' %}active{% endif %}">
+                <div class="row">
+                    <div class="col-12">
+                        <h2 class="section-title">Related News</h2>
+                    </div>
+                </div>
+
+                <div class="row">
+                    {% if related_news %}
+                        {% for news in related_news %}
+                        <div class="col-md-4 mb-4">
+                            <div class="card news-card h-100">
+                                <img src="{{ news.image }}" class="card-img-top" alt="news image">
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ news.title }}</h5>
+                                    <p class="card-text text-muted">
+                                        {{ news.description|default:"No description available" }}
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <a href="{{ news.url }}" class="btn btn-primary btn-sm" target="_blank">Read More</a>
+                                        <small class="text-muted">{{ news.publishedAt|slice:":10" }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12 text-center py-5">
+                            <i class="fas fa-info-circle fa-3x text-muted"></i>
+                            <p class="mt-3 text-muted">No related news found. Upload and extract a PDF first.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="history" class="content-section {% if active_section == 'history' %}active{% endif %}">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="section-title">History</h2>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-history me-2"></i>Document History
+        </div>
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>User Name</th>
+                            <th>File Name</th>
+                            <th>Extracted Text</th>
+                            <th>Language</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+    {% for doc in history %}
+    <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ doc.user.first_name }} {{ doc.user.last_name }}</td>
+        <td>{{ doc.file_name }}</td>
+        <td>{{ doc.extracted_text|default:"No text extracted" }}</td>
+        <td>{{ doc.language }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="5" class="text-center text-muted">
+            No history available
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+        </main>
+    </div>
+</div>
+
+<!-- Chatbot -->
+<div class="chatbot-container">
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chatbot-header">
+            <h5><i class="fas fa-robot me-2"></i>DocSum Assistant</h5>
+            <button class="close-chatbot" onclick="toggleChatbot()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="message bot-message">
+                Hello! I'm your DocSum assistant. How can I help you today?
+            </div>
+        </div>
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatInput" placeholder="Type your message..." onkeypress="handleChatInput(event)">
+            <button class="send-btn" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+    <button class="chatbot-toggle" onclick="toggleChatbot()">
+        <i class="fas fa-comment-dots"></i>
+    </button>
+</div>
+
+<script>
+    // Gemini API Configuration
+    const GEMINI_API_KEY = 'AIzaSyCim68PbSwsH8czex3p-GlW0vfNPezC7Jw';
+    const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`;
+    
+    // Store conversation history
+    let conversationHistory = [];
+
+    function showSection(sectionId) {
+        document.querySelectorAll('.content-section').forEach(section => {
+            section.classList.remove('active');
+        });
+        document.getElementById(sectionId).classList.add('active');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!document.querySelector('.content-section.active')) {
+            showSection('dashboard');
+        }
+    });
+
+    function toggleChatbot() {
+        const chatbotWindow = document.getElementById('chatbotWindow');
+        chatbotWindow.classList.toggle('active');
+    }
+
+    function handleChatInput(event) {
+        if (event.key === 'Enter') {
+            sendMessage();
+        }
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('chatInput');
+        const message = input.value.trim();
+        
+        if (!message) return;
+        
+        // Add user message
+        addMessage(message, 'user');
+        input.value = '';
+        
+        // Show typing indicator
+        showTypingIndicator();
+        
+        try {
+            // Call Gemini API
+            const response = await callGeminiAPI(message);
+            hideTypingIndicator();
+            addMessage(response, 'bot');
+        } catch (error) {
+            hideTypingIndicator();
+            console.error('Error:', error);
+            addMessage("Sorry, I'm having trouble connecting to the AI service. Please try again later.", 'bot');
+        }
+    }
+
+    function showTypingIndicator() {
+        const typingIndicator = document.getElementById('typingIndicator');
+        typingIndicator.style.display = 'block';
+        scrollToBottom();
+    }
+
+    function hideTypingIndicator() {
+        const typingIndicator = document.getElementById('typingIndicator');
+        typingIndicator.style.display = 'none';
+    }
+
+    function scrollToBottom() {
+        const messagesContainer = document.getElementById('chatbotMessages');
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    async function callGeminiAPI(userMessage) {
+        // Get extracted text if available (for context)
+        let extractedText = '';
+        const extractedTextElement = document.querySelector('.extracted-text');
+        if (extractedTextElement) {
+            extractedText = extractedTextElement.textContent.trim();
+        }
+
+        // Get uploaded file name
+        let uploadedFileName = '';
+        const fileInfoElement = document.querySelector('.file-info');
+        if (fileInfoElement) {
+            const fileText = fileInfoElement.textContent;
+            const match = fileText.match(/File:\s*(.+)/);
+            if (match) {
+                uploadedFileName = match[1];
+            }
+        }
+
+        // Add current message to history
+        conversationHistory.push({
+            role: "user",
+            parts: [{ text: userMessage }]
+        });
+
+        // Limit history to last 10 messages to avoid token limit
+        if (conversationHistory.length > 10) {
+            conversationHistory = conversationHistory.slice(-10);
+        }
+
+        // Prepare system prompt with context
+        let context = '';
+        if (extractedText) {
+            context += `Here is the content from the user's uploaded document (first 1000 characters):\n${extractedText.substring(0, 1000)}...\n\n`;
+        }
+        if (uploadedFileName) {
+            context += `The user has uploaded a file named: ${uploadedFileName}\n\n`;
+        }
+
+        const systemPrompt = `You are a helpful assistant for a document summarization tool called DocSum. 
+${context}
+You help users with:
+1. Uploading and processing PDF documents
+2. Text extraction from PDFs
+3. Document summarization techniques
+4. Finding related news articles
+5. General questions about the tool
+
+Be concise, helpful, and friendly. If the user asks about their uploaded document, use the provided context to give relevant answers.`;
+
+        const requestBody = {
+            contents: [
+                {
+                    role: "user",
+                    parts: [{ text: systemPrompt }]
+                },
+                ...conversationHistory.map(msg => ({
+                    role: msg.role,
+                    parts: msg.parts
+                }))
+            ],
+            generationConfig: {
+                temperature: 0.7,
+                topP: 0.8,
+                topK: 40,
+                maxOutputTokens: 1024,
+            },
+            safetySettings: [
+                {
+                    category: "HARM_CATEGORY_HARASSMENT",
+                    threshold: "BLOCK_MEDIUM_AND_ABOVE"
+                },
+                {
+                    category: "HARM_CATEGORY_HATE_SPEECH",
+                    threshold: "BLOCK_MEDIUM_AND_ABOVE"
+                },
+                {
+                    category: "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+                    threshold: "BLOCK_MEDIUM_AND_ABOVE"
+                },
+                {
+                    category: "HARM_CATEGORY_DANGEROUS_CONTENT",
+                    threshold: "BLOCK_MEDIUM_AND_ABOVE"
+                }
+            ]
+        };
+
+        try {
+            const response = await fetch(GEMINI_API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestBody)
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(`API request failed: ${JSON.stringify(errorData)}`);
+            }
+
+            const data = await response.json();
+            
+            if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+                const botResponse = data.candidates[0].content.parts[0].text;
+                
+                // Add bot response to history
+                conversationHistory.push({
+                    role: "model",
+                    parts: [{ text: botResponse }]
+                });
+                
+                return botResponse;
+            } else {
+                return "I received an unexpected response from the AI service.";
+            }
+        } catch (error) {
+            console.error('Gemini API Error:', error);
+            
+            // Fallback to predefined responses if API fails
+            return getFallbackResponse(userMessage);
+        }
+    }
+
+    function getFallbackResponse(userMessage) {
+        const lowerMessage = userMessage.toLowerCase();
+        
+        if (lowerMessage.includes('upload') || lowerMessage.includes('pdf')) {
+            return "To upload a PDF, go to the 'Upload File' section, click the upload area or drag & drop your PDF file, then click 'Upload File'.";
+        } else if (lowerMessage.includes('extract') || lowerMessage.includes('text')) {
+            return "After uploading a PDF, you can extract text by clicking the 'Extract Text' button. The extracted text will appear in the right panel.";
+        } else if (lowerMessage.includes('summary') || lowerMessage.includes('summarize')) {
+            return "Our AI-powered system automatically generates summaries from extracted text. Make sure to upload and extract text first.";
+        } else if (lowerMessage.includes('news') || lowerMessage.includes('related')) {
+            return "Related news articles are shown in the 'News' section based on the content of your uploaded documents.";
+        } else if (lowerMessage.includes('hello') || lowerMessage.includes('hi')) {
+            return "Hello! I'm here to help you with document summarization. What would you like to know?";
+        } else if (lowerMessage.includes('help')) {
+            return "I can help you with: uploading PDFs, extracting text, understanding summarization, and finding related news. What do you need help with?";
+        } else {
+            return "I'm sorry, I'm currently having trouble connecting to the AI service. Please try again in a moment or ask about document processing features.";
+        }
+    }
+
+    function addMessage(text, sender) {
+        const messagesContainer = document.getElementById('chatbotMessages');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${sender}-message`;
+        messageDiv.textContent = text;
+        messagesContainer.appendChild(messageDiv);
+        scrollToBottom();
+    }
+</script>
+
+{% endblock body %}
